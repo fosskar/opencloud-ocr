@@ -196,6 +196,9 @@ func Run(args []string) error {
 
 	nc, cons, err := connectConsumer(ctx, cfg.natsURL)
 	if err != nil {
+		if ctx.Err() != nil && errors.Is(err, context.Canceled) {
+			return nil
+		}
 		return err
 	}
 	defer nc.Close()
