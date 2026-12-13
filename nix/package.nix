@@ -3,23 +3,23 @@
   buildGoModule,
   makeWrapper,
   ocrmypdf,
-  src,
 }:
 buildGoModule {
   pname = "opencloud-ocr";
   # single source of truth for releases; nix/effects.nix and release.yml read it
   version = "0.1.1";
 
-  inherit src;
+  src = lib.fileset.toSource {
+    root = ../.;
+    fileset = lib.fileset.unions [
+      ../go.mod
+      ../go.sum
+      ../main.go
+      ../internal
+    ];
+  };
 
   vendorHash = "sha256-AJyJqrJRCdWp4PjNimvtu0L/fpgFy9Pe4c2l+oKV6Ng=";
-
-  subPackages = [ "cmd/opencloud-ocr" ];
-
-  # subPackages scopes checkPhase too; unset so go test covers internal/ocr
-  preCheck = ''
-    unset subPackages
-  '';
 
   ldflags = [
     "-s"

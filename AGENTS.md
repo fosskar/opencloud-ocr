@@ -4,7 +4,7 @@ Background OCR companion daemon for OpenCloud. Listens to `events.UploadReady` o
 
 ## layout
 
-- `cmd/opencloud-ocr/`: CLI entrypoint
+- `main.go`: CLI entrypoint
 - `internal/ocr/run.go`: config loading, service-account loading, NATS JetStream durable consumer loop
 - `internal/ocr/event.go`: `go-micro` envelope decoding, `UploadReady` filtering, OpenCloud 9 `ResourceID` and legacy `FileRef` resolution
 - `internal/ocr/process.go`: Reva CS3 `serviceaccounts` auth, `Stat`, download, `If-Match` conditional upload

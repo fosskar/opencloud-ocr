@@ -26,7 +26,7 @@
     in
     {
       packages = forAllSystems (pkgs: rec {
-        opencloud-ocr = pkgs.callPackage ./nix/package.nix { src = self.outPath; };
+        opencloud-ocr = pkgs.callPackage ./nix/package.nix { };
         default = opencloud-ocr;
         image = pkgs.callPackage ./nix/image.nix { inherit opencloud-ocr; };
       });
