@@ -1,0 +1,77 @@
+name: Release
+# nixbot's release-tag effect pushes v<version> once main passes all checks
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release, e.g. v0.1.0"
+        required: true
+permissions: {}
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  IMAGE: ghcr.io/${{ github.repository }}
+  # ubuntu runner ships a v1 registries.conf that nixpkgs skopeo rejects
+  CONTAINERS_REGISTRIES_CONF: /dev/null
+jobs:
+  image:
+    permissions:
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: amd64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - uses: cachix/install-nix-action@v31
+      - name: Verify tag matches package version
+        id: meta
+        run: |
+          version=$(nix eval --raw .#default.version)
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag $TAG does not match version $version in nix/package.nix"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build and push ${{ matrix.arch }} image
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          nix build .#image
+          nix run nixpkgs#skopeo -- login ghcr.io \
+            --username "${{ github.actor }}" --password "$GITHUB_TOKEN"
+          ./result | nix run nixpkgs#skopeo -- copy \
+            docker-archive:/dev/stdin \
+            "docker://$IMAGE:${{ steps.meta.outputs.version }}-${{ matrix.arch }}"
+  release:
+    needs: image
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - name: Publish multi-arch manifest and GitHub Release
+        run: |
+          version="${TAG#v}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker buildx imagetools create \
+            -t "$IMAGE:$version" \
+            -t "$IMAGE:v$version" \
+            -t "$IMAGE:latest" \
+            "$IMAGE:$version-amd64" \
+            "$IMAGE:$version-arm64"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
