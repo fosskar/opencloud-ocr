@@ -8,7 +8,7 @@
 buildGoModule {
   pname = "opencloud-ocr";
   # single source of truth for releases; nix/effects.nix and release.yml read it
-  version = "0.1.0";
+  version = "0.1.1";
 
   inherit src;
 

@@ -39,7 +39,7 @@ docker compose up -d
 To OCR PDFs uploaded before deploying `opencloud-ocr`:
 
 ```bash
-docker compose exec opencloud-ocr /bin/opencloud-ocr backfill
+docker compose exec opencloud-ocr opencloud-ocr backfill
 ```
 
 ## NixOS module

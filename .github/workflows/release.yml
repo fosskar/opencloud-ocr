@@ -49,7 +49,7 @@ jobs:
           nix build .#image
           nix run nixpkgs#skopeo -- login ghcr.io \
             --username "${{ github.actor }}" --password "$GITHUB_TOKEN"
-          ./result | nix run nixpkgs#skopeo -- copy \
+          ./result | nix run nixpkgs#skopeo -- copy --format oci \
             docker-archive:/dev/stdin \
             "docker://$IMAGE:${{ steps.meta.outputs.version }}-${{ matrix.arch }}"
   release:

@@ -4,7 +4,7 @@ services:
       OC_SERVICE_ACCOUNT_ID: ${OC_SERVICE_ACCOUNT_ID:?set OC_SERVICE_ACCOUNT_ID in .env}
       OC_SERVICE_ACCOUNT_SECRET: ${OC_SERVICE_ACCOUNT_SECRET:?set OC_SERVICE_ACCOUNT_SECRET in .env}
   opencloud-ocr:
-    image: ${OCR_DOCKER_IMAGE:-ghcr.io/fosskar/opencloud-ocr}:${OCR_DOCKER_TAG:-0.1.0}
+    image: ${OCR_DOCKER_IMAGE:-ghcr.io/fosskar/opencloud-ocr}:${OCR_DOCKER_TAG:-0.1.1}
     user: ${OC_CONTAINER_UID_GID:-1000:1000}
     # share opencloud's loopback so nats (9233) and reva (9142) stay unexposed
     network_mode: "service:opencloud"
