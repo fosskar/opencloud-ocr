@@ -1,4 +1,4 @@
-package main
+package ocr
 
 import (
 	"bufio"
@@ -41,13 +41,6 @@ type config struct {
 	insecureTLS      bool
 	serviceAccountID string
 	serviceSecret    string
-}
-
-func main() {
-	if err := run(); err != nil {
-		slog.Error("exiting", "error", err)
-		os.Exit(1)
-	}
 }
 
 func envOr(key, fallback string) string {
@@ -167,7 +160,7 @@ func newHTTPClient(insecureTLS bool) *http.Client {
 	return client
 }
 
-func run() error {
+func Run(args []string) error {
 	cfg, err := loadConfig()
 	if err != nil {
 		return err
@@ -194,9 +187,9 @@ func run() error {
 		jobs:             cfg.jobs,
 	}
 
-	if len(os.Args) > 1 {
-		if os.Args[1] != "backfill" {
-			return fmt.Errorf("unknown command %q", os.Args[1])
+	if len(args) > 0 {
+		if len(args) != 1 || args[0] != "backfill" {
+			return fmt.Errorf("unknown command %q", strings.Join(args, " "))
 		}
 		return backfill(ctx, p)
 	}

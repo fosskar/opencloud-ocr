@@ -14,6 +14,13 @@ buildGoModule {
 
   vendorHash = "sha256-AJyJqrJRCdWp4PjNimvtu0L/fpgFy9Pe4c2l+oKV6Ng=";
 
+  subPackages = [ "cmd/opencloud-ocr" ];
+
+  # subPackages scopes checkPhase too; unset so go test covers internal/ocr
+  preCheck = ''
+    unset subPackages
+  '';
+
   ldflags = [
     "-s"
     "-w"
