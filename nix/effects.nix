@@ -31,8 +31,8 @@ in
 
   onSchedule.update-flake-inputs = {
     when = {
-      dayOfWeek = [ "Mon" ];
-      hour = 2;
+      dayOfWeek = [ "Tue" ];
+      hour = 11;
       minute = 0;
     };
     outputs.effects.update-flake-inputs = mkEffect {
